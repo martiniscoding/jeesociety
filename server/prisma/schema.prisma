@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String          @id @default(uuid())
+  name              String
+  email             String          @unique
+  password          String
+  role              String          @default("student")
+  profile_photo_url String?
+  created_at        DateTime        @default(now())
+  mentor_profile    MentorProfile?
+  student_profile   StudentProfile?
+}
+
+model MentorProfile {
+  id                  String          @id @default(uuid())
+  user_id             String          @unique
+  user                User            @relation(fields: [user_id], references: [id])
+  subject_strength    Json?
+  study_mode          String?
+  fresher_or_dropper  String?
+  daily_hours         String?
+  books_used          Json?
+  description         String?
+  student_count       Int             @default(0)
+  is_profile_complete Boolean         @default(false)
+  mentor_students     MentorStudent[]
+  complaints          Complaint[]
+}
+
+model StudentProfile {
+  id                  String          @id @default(uuid())
+  user_id             String          @unique
+  user                User            @relation(fields: [user_id], references: [id])
+  phone               String?
+  weak_subject        String?
+  study_mode          String?
+  fresher_or_dropper  String?
+  daily_hours         String?
+  books_solved        Json?
+  prep_description    String?
+  assigned_mentor_id  String?
+  is_profile_complete Boolean         @default(false)
+  mentor_students     MentorStudent[]
+  complaints          Complaint[]
+}
+
+model MentorStudent {
+  id                  String         @id @default(uuid())
+  mentor_id           String
+  student_id          String
+  mentor              MentorProfile  @relation(fields: [mentor_id], references: [id])
+  student             StudentProfile @relation(fields: [student_id], references: [id])
+  assigned_at         DateTime       @default(now())
+  payment_status      String         @default("pending")
+  razorpay_order_id   String?
+  razorpay_payment_id String?
+}
+
+model Complaint {
+  id             String         @id @default(uuid())
+  student_id     String
+  mentor_id      String
+  student        StudentProfile @relation(fields: [student_id], references: [id])
+  mentor         MentorProfile  @relation(fields: [mentor_id], references: [id])
+  complaint_text String
+  status         String         @default("open")
+  created_at     DateTime       @default(now())
+}
