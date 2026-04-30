@@ -9,3 +9,4 @@ server/.env
 client/.env
 dist/
 .DS_Store
+server/prisma/prisma/dev.db
